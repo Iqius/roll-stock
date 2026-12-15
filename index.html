@@ -2426,7 +2426,7 @@ if(startupFirebaseConfig?.apiKey&&startupFirebaseConfig?.projectId){connectFireb
   /* ---------- Label kolom untuk tampilan kartu ---------- */
   function labelize(){
     document.querySelectorAll('main table').forEach(tb=>{
-      const heads=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+      const heads=[...tb.querySelectorAll('thead th')].map(th=>((th.querySelector('.th-filter-label')||th).textContent||'').trim());
       tb.querySelectorAll('tbody tr').forEach(tr=>{
         if(tr.firstElementChild&&tr.firstElementChild.tagName==='TH'){tr.classList.add('kv');return}
         [...tr.children].forEach((td,i)=>{
@@ -3473,4 +3473,28 @@ if(window.applyRoleRefresh)applyRoleRefresh();
  window.addEventListener('scroll',reposition,true);window.addEventListener('resize',reposition);
 })();
 </script>
+<style id="stock-card-compact">
+@media(max-width:768px){
+ #stock .searchbar{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;margin-bottom:4px!important}
+ #stock .searchbar>*{flex:0 0 auto!important;width:100%!important;min-width:0}
+ #stock .searchbar>#stockSearch{grid-column:1 / -1}
+ #stock .searchbar>input,#stock .searchbar>select{height:38px!important;min-height:38px!important;padding:4px 10px!important;font-size:14px!important;border-radius:8px!important;text-overflow:ellipsis}
+ #stock #saveState{margin:4px 0 2px!important;font-size:11.5px}
+ #stock #stockCount{margin:0 0 8px!important;font-size:11.5px;line-height:1.35}
+ #stock tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 10px!important;padding:10px 12px!important;margin-bottom:8px!important}
+ #stock tbody td:nth-child(1){grid-column:1 / span 2!important;font-size:16px!important;padding-bottom:6px!important}
+ #stock tbody td:nth-child(10){grid-column:3!important;grid-row:1;font-size:12.5px!important;font-weight:700;line-height:1.25!important}
+ #stock tbody td:nth-child(10) small,#stock tbody td:nth-child(10) .sub{display:block;font-size:11px;font-weight:600;color:#667085}
+ #stock tbody tr::before{display:none!important}
+ #stock tbody td:nth-child(2),#stock tbody td:nth-child(3),#stock tbody td:nth-child(4){border-top:1px solid #edf0f4!important;padding-top:8px!important}
+ #stock tbody td[data-label]::before{font-size:9.5px!important;letter-spacing:.2px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #stock tbody td:not(:nth-child(1)):not(:nth-child(10)):not(.c-actions):not(.c-process){font-size:13px!important;line-height:1.3!important}
+ #stock tbody td .badge{font-size:10px!important;padding:2px 8px!important;white-space:nowrap}
+ #stock tbody td.c-actions{grid-column:1 / -1!important;display:flex!important;flex-wrap:wrap;gap:6px!important;padding-top:8px!important}
+ #stock tbody td.c-actions .btn{min-height:34px!important;padding:5px 12px!important;font-size:12.5px!important}
+ #stock tbody td.c-process{grid-column:1 / -1!important;padding-top:0!important}
+ #stock tbody td.c-process::before{display:none!important}
+ #stock tbody td.c-process .btn{min-height:34px!important;padding:5px 10px!important;font-size:12px!important}
+}
+</style>
 <span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span></body></html>
