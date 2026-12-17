@@ -988,11 +988,10 @@ html body[data-role="operator"] #stock button[onclick^="editRoll("],html body[da
 <div class="field"><label>Ukuran / Width (cm) *</label><select id="rSize" required="" style=""><option value="">Pilih ukuran</option><option value="165">165</option><option value="169">169</option><option value="174">174</option><option value="181">181</option><option value="181.5">181.5</option><option value="190">190</option><option value="253">253</option><option value="253.4">253.4</option></select></div>
 <div class="field"><label>Asal Roll</label><select id="rLength" style=""><option value="">Pilih asal roll</option><option value="AWH (PM 11)">AWH (PM 11)</option><option value="PM 8">PM 8</option><option value="Pindah Lokasi Bin">Pindah Lokasi Bin</option><optgroup label="Machine"><option value="Machine 1">Machine 1</option><option value="Machine 2">Machine 2</option><option value="Machine 3">Machine 3</option><option value="Machine 4">Machine 4</option><option value="Machine 5">Machine 5</option><option value="Machine 6">Machine 6</option></optgroup></select></div>
 <div class="field"><label>Nomor Roll *</label><input id="rNo" required="" placeholder="Contoh: 34760295"></div>
-<div class="field"><label>Nomor Lot</label><input id="rLot" placeholder="Contoh: R6YA1-11310-0101"></div>
 <div class="field"><label>Kualitas AWH</label><input id="rQualityAwh" placeholder="Contoh: AA9" style=""></div>
 <div class="field"><label>Tanggal Produksi *</label><input id="rProdDate" type="date" required=""></div>
 <div class="field"><label>Tanggal Masuk Gudang *</label><input id="rDate" required="" type="date"></div>
-<div class="field"><label>Berat (kg) *</label><input id="rWeight" required="" type="number" min="0.1" step="0.1" placeholder="Berat untuk stok"></div>
+<input id="rWeight" type="hidden" value="">
 
 <div class="field"><label>Bin tujuan *</label><select id="rBin" required=""><option value="BIN-01">B-01 · 3/10 terisi · 7 slot kosong</option><option value="BIN-02">B-02 · 3/10 terisi · 7 slot kosong</option><option value="BIN-03">B-03 · 3/10 terisi · 7 slot kosong</option><option value="BIN-04">B-04 · 0/10 terisi · 10 slot kosong</option><option value="BIN-05">B-05 · 5/10 terisi · 5 slot kosong</option><option value="BIN-06">B-06 · 0/10 terisi · 10 slot kosong</option><option value="BIN-07">B-07 · 4/10 terisi · 6 slot kosong</option><option value="BIN-08">B-08 · 4/10 terisi · 6 slot kosong</option><option value="BIN-09">B-09 · 5/10 terisi · 5 slot kosong</option><option value="BIN-10">B-10 · 5/10 terisi · 5 slot kosong</option><option value="BIN-11">B-11 · 3/10 terisi · 7 slot kosong</option><option value="BIN-12">B-12 · 5/10 terisi · 5 slot kosong</option><option value="BIN-13">B-13 · 4/10 terisi · 6 slot kosong</option><option value="BIN-14">B-14 · 3/10 terisi · 7 slot kosong</option><option value="BIN-15">B-15 · 0/10 terisi · 10 slot kosong</option><option value="BIN-16">C-01 · 7/10 terisi · 3 slot kosong</option><option value="BIN-17">C-02 · 4/10 terisi · 6 slot kosong</option><option value="BIN-18">C-03 · 6/10 terisi · 4 slot kosong</option><option value="BIN-19">C-04 · 4/10 terisi · 6 slot kosong</option><option value="BIN-20">C-05 · 7/10 terisi · 3 slot kosong</option><option value="BIN-21">C-06 · 7/10 terisi · 3 slot kosong</option><option value="BIN-22">C-07 · 7/10 terisi · 3 slot kosong</option><option value="BIN-23" disabled="">C-08 · 10/10 terisi · PENUH</option><option value="BIN-24">C-09 · 7/10 terisi · 3 slot kosong</option><option value="BIN-25">C-10 · 7/10 terisi · 3 slot kosong</option><option value="BIN-26">C-11 · 5/10 terisi · 5 slot kosong</option><option value="BIN-27">C-12 · 6/10 terisi · 4 slot kosong</option><option value="BIN-28">C-13 · 6/10 terisi · 4 slot kosong</option><option value="BIN-29">C-14 · 8/10 terisi · 2 slot kosong</option><option value="BIN-30">C-15 · 0/10 terisi · 10 slot kosong</option><option value="BIN-31">D-01 · 6/10 terisi · 4 slot kosong</option><option value="BIN-32">D-02 · 4/10 terisi · 6 slot kosong</option><option value="BIN-33">D-03 · 5/10 terisi · 5 slot kosong</option><option value="BIN-34">D-04 · 3/10 terisi · 7 slot kosong</option><option value="BIN-35">D-05 · 5/10 terisi · 5 slot kosong</option><option value="BIN-36">D-06 · 5/10 terisi · 5 slot kosong</option><option value="BIN-37">D-07 · 4/10 terisi · 6 slot kosong</option><option value="BIN-38">D-08 · 1/10 terisi · 9 slot kosong</option><option value="BIN-39">D-09 · 8/10 terisi · 2 slot kosong</option><option value="BIN-40">D-10 · 5/10 terisi · 5 slot kosong</option><option value="BIN-41">D-11 · 3/10 terisi · 7 slot kosong</option><option value="BIN-42">D-12 · 4/10 terisi · 6 slot kosong</option><option value="BIN-43">D-13 · 1/10 terisi · 9 slot kosong</option><option value="BIN-44">D-14 · 7/10 terisi · 3 slot kosong</option><option value="BIN-45">D-15 · 7/10 terisi · 3 slot kosong</option></select></div>
 <div class="field"><label>Jenis Roll</label><select id="rBeratLabel">
@@ -1830,7 +1829,7 @@ document.getElementById('receiveForm').addEventListener('submit',e=>{
  let same=binRolls(bin);
  let b=db.bins.find(x=>x.id===bin);if(same.length>=(Number(b?.capacity)||10))return alert('Bin penuh. Maksimal '+(Number(b?.capacity)||10)+' roll. Silakan pilih bin lain.');
  let initialStatus=document.getElementById('rBeratLabel')?.value==='Roll Reject'?'HOLD QC':(({sisa:'SISA',downgrade:'DOWNGRADE / BUANGAN',hold:'HOLD QC'})[binType(bin)]||'AVAILABLE');
- db.rolls.push({id,grade,size,gsm,weight:Number(document.getElementById('rWeight').value),date:document.getElementById('rDate').value,productionDate:document.getElementById('rProdDate').value,lot:document.getElementById('rLot').value,bin,status:initialStatus,
+ db.rolls.push({id,grade,size,gsm,weight:Number(document.getElementById('rWeight').value),date:document.getElementById('rDate').value,productionDate:document.getElementById('rProdDate').value,lot:document.getElementById('rLot')?.value||'',bin,status:initialStatus,
  spk:document.getElementById('rSpk').value,qualityAwh:document.getElementById('rQualityAwh').value,length:document.getElementById('rLength').value,
  beratTimbang:document.getElementById('rBeratTimbang')?.value||'',beratTeory:document.getElementById('rBeratTeory')?.value||'',beratLabel:document.getElementById('rBeratLabel')?.value||'',
  corePmDiam:document.getElementById('rCorePmDiam').value,defect:document.getElementById('rDefect').value,rejectType:document.getElementById('rRejectType').value,shift:document.getElementById('rShift').value,
@@ -2303,22 +2302,80 @@ async function readLabelImage(file){
   document.getElementById('ocrText').value=result.data.text;
   applyOcrText();
   document.getElementById('receiveForm').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(err){console.error('OCR error:',err);scanStatus.textContent='OCR gagal: '+((err&&err.message)||err||'kesalahan tidak diketahui')+' — pastikan internet aktif dan foto label jelas, lalu coba lagi.';}
+ }catch(err){console.error('OCR error:',err);scanStatus.textContent='OCR gagal: '+((err&&err.message)||err||'kesalahan tidak diketahui')+' Pastikan internet aktif dan foto label jelas, lalu coba lagi.';}
 }
-function preprocessLabelImage(file){
+// ---- Pembaca foto label yang tahan format: JPG/PNG/WebP langsung, HEIC/HEIF (galeri HP) otomatis diubah ke JPG ----
+function looksLikeHeic(file){
+ const t=(file&&file.type||'').toLowerCase(),n=(file&&file.name||'').toLowerCase();
+ return /hei[cf]/.test(t)||/\.hei[cf]$/.test(n);
+}
+function isUnknownImageType(file){
+ const t=(file&&file.type||'').toLowerCase();
+ return !t||t==='application/octet-stream';
+}
+function loadScriptOnce(urls){
  return new Promise((resolve,reject)=>{
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{try{
-   const scale=Math.min(3,2000/Math.max(img.naturalWidth,img.naturalHeight));
-   const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
-   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
-   const im=x.getImageData(0,0,c.width,c.height),d=im.data;
-   for(let i=0;i<d.length;i+=4){let g=.299*d[i]+.587*d[i+1]+.114*d[i+2];g=Math.max(0,Math.min(255,(g-128)*1.65+128));d[i]=d[i+1]=d[i+2]=g;}
-   x.putImageData(im,0,0);URL.revokeObjectURL(url);c.toBlob(b=>b?resolve(b):reject(new Error('Gagal memproses foto label')),'image/png');
-  }catch(e){URL.revokeObjectURL(url);reject(e);}};
-  img.onerror=()=>{URL.revokeObjectURL(url);const heic=/hei[cf]/i.test(file.type||'')||/\.hei[cf]$/i.test(file.name||'');reject(new Error(heic?'Format foto HEIC (iPhone) tidak didukung browser ini. Pakai tombol Kamera, atau ubah Pengaturan iPhone > Kamera > Format ke "Most Compatible".':'Foto label tidak dapat dibaca. Coba foto lain (JPG/PNG).'));};
+  let i=0;
+  const next=()=>{
+   if(i>=urls.length)return reject(new Error('Library konversi foto tidak dapat dimuat'));
+   const sc=document.createElement('script');sc.src=urls[i++];
+   sc.onload=resolve;sc.onerror=()=>{sc.remove();next();};
+   document.head.appendChild(sc);
+  };
+  next();
+ });
+}
+async function convertHeicToJpeg(file){
+ if(!window.heic2any){
+  await loadScriptOnce([
+   'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
+   'https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js'
+  ]);
+ }
+ const out=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.9});
+ return Array.isArray(out)?out[0]:out;
+}
+function decodeWithImg(blob){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(),url=URL.createObjectURL(blob);
+  img.onload=()=>{resolve({src:img,w:img.naturalWidth,h:img.naturalHeight,close:()=>URL.revokeObjectURL(url)});};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('decode'));};
   img.src=url;
  });
+}
+async function decodeBlob(blob){
+ if(window.createImageBitmap){
+  try{const bmp=await createImageBitmap(blob);return {src:bmp,w:bmp.width,h:bmp.height,close:()=>{try{bmp.close()}catch(e){}}};}catch(e){}
+ }
+ return decodeWithImg(blob);
+}
+async function decodeLabelImage(file){
+ // 1) coba langsung (JPG/PNG/WebP, dan HEIC jika browser mendukung)
+ try{return await decodeBlob(file);}catch(e){}
+ // 2) HEIC/HEIF atau tipe file tidak dikenal (umum pada galeri Android) → ubah ke JPG lalu baca lagi
+ if(looksLikeHeic(file)||isUnknownImageType(file)){
+  scanStatus.textContent='Foto berformat HEIC/HEIF, mengubah ke JPG... (butuh internet, mohon tunggu)';
+  let jpg;
+  try{jpg=await convertHeicToJpeg(file);}
+  catch(err){
+   if(looksLikeHeic(file))throw new Error('Foto HEIC tidak dapat diubah otomatis ('+((err&&err.message)||'gagal')+'). Pastikan internet aktif, atau pilih foto JPG/PNG, atau gunakan tombol Foto dengan Kamera.');
+   throw new Error('Foto label tidak dapat dibaca. Coba foto lain (JPG/PNG) atau gunakan tombol Foto dengan Kamera.');
+  }
+  try{return await decodeBlob(jpg);}catch(e){throw new Error('Hasil konversi foto tidak dapat dibaca. Coba foto lain (JPG/PNG).');}
+ }
+ throw new Error('Foto label tidak dapat dibaca. Coba foto lain (JPG/PNG).');
+}
+async function preprocessLabelImage(file){
+ const dec=await decodeLabelImage(file);
+ try{
+  const scale=Math.min(3,2000/Math.max(dec.w,dec.h));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(dec.w*scale));c.height=Math.max(1,Math.round(dec.h*scale));
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(dec.src,0,0,c.width,c.height);
+  const im=x.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){let g=.299*d[i]+.587*d[i+1]+.114*d[i+2];g=Math.max(0,Math.min(255,(g-128)*1.65+128));d[i]=d[i+1]=d[i+2]=g;}
+  x.putImageData(im,0,0);
+  return await new Promise((resolve,reject)=>c.toBlob(bl=>bl?resolve(bl):reject(new Error('Gagal memproses foto label')),'image/png'));
+ }finally{dec.close();}
 }
 function loadOcrLibrary(){return new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library OCR tidak dapat dimuat'));document.head.appendChild(sc);});}
 imageInput.addEventListener('change',e=>{readLabelImage(e.target.files[0]);e.target.value='';});
@@ -2357,7 +2414,7 @@ function applyOcrText(){
   rProdDate:normalizeDate(find(/\b(\d{1,2}[\/-]\d{1,2}[\/-]\d{4})\b/i))
  };
  values.rWeight=values.rBeratTeory||values.rBeratTimbang;
- const ids=['rSpk','rGrade','rGsm','rSize','rLength','rNo','rLot','rQualityAwh','rProdDate','rWeight','rBeratTimbang','rBeratTeory','rCorePmDiam','rDefect','rShift','rStandart','rKw'];
+ const ids=['rSpk','rGrade','rGsm','rSize','rLength','rNo','rQualityAwh','rProdDate','rWeight','rBeratTimbang','rBeratTeory','rCorePmDiam','rDefect','rShift','rStandart','rKw'];
  let count=0,missing=[];
  for(const id of ids){const el=document.getElementById(id),v=values[id]||'';if(el){el.value=v;if(v){count++;el.style.outline='2px solid #16a34a';el.style.backgroundColor='#f0fdf4';}else{el.style.outline='';el.style.backgroundColor='';missing.push(el.closest('.field')?.querySelector('label')?.textContent||id);}}}
  checkBinHint();
@@ -3534,7 +3591,6 @@ if(window.applyRoleRefresh)applyRoleRefresh();
  const orig=window.showLayoutBinDetail;if(typeof orig!=='function')return;
  const sel=new Set();let curBin=null;
  const $=id=>document.getElementById(id);
- const canDel=()=>{try{return typeof rsCan==='function'?!!rsCan('del'):true}catch(e){return true}};
  const log=(t,m)=>{try{if(typeof rsLog==='function')rsLog(t,m)}catch(e){}};
  const rowsEls=()=>[...document.querySelectorAll('#layoutBinDetail table.layout-bin-detail-table tbody tr[data-roll-id]')];
  const getRolls=()=>[...sel].map(id=>db.rolls.find(x=>String(x.id)===String(id))).filter(Boolean);
@@ -3548,7 +3604,7 @@ if(window.applyRoleRefresh)applyRoleRefresh();
   rows.forEach(tr=>{const on=sel.has(tr.dataset.rollId);tr.classList.toggle('binsel-on',on);const cb=tr.querySelector('input.binsel');if(cb)cb.checked=on;});
   const all=$('binSelAll');if(all){all.checked=rows.length>0&&n===rows.length;all.indeterminate=n>0&&n<rows.length;}
   const c=$('binSelCount');if(c)c.textContent=n?`${n} dari ${rows.length} roll dipilih`:`Centang roll yang ingin diproses (${rows.length} roll di ${curBin})`;
-  ['binSelMachine','binSelPm','binSelDel','binSelClear'].forEach(id=>{const b=$(id);if(b)b.disabled=!n;});
+  ['binSelMachine','binSelPm','binSelClear'].forEach(id=>{const b=$(id);if(b)b.disabled=!n;});
   ring();
  }
  function enhance(binId){
@@ -3571,7 +3627,7 @@ if(window.applyRoleRefresh)applyRoleRefresh();
    if(keep.has(id))sel.add(id);
   });
   const bar=document.createElement('div');bar.className='binsel-bar';bar.id='binSelBar';
-  bar.innerHTML='<span class="binsel-count" id="binSelCount"></span><div class="binsel-actions"><button type="button" class="btn small green" id="binSelMachine">Kirim ke Machine</button><button type="button" class="btn small warn" id="binSelPm">Kembali ke PM 11 / 8</button>'+(canDel()?'<button type="button" class="btn small danger" id="binSelDel">Hapus</button>':'')+'<button type="button" class="btn small secondary" id="binSelClear">Batal Pilih</button></div>';
+  bar.innerHTML='<span class="binsel-count" id="binSelCount"></span><div class="binsel-actions"><button type="button" class="btn small green" id="binSelMachine">Kirim ke Machine</button><button type="button" class="btn small warn" id="binSelPm">Kembali ke PM 11 / 8</button><button type="button" class="btn small secondary" id="binSelClear">Batal Pilih</button></div>';
   const wrap=table.closest('.table-wrap')||table;wrap.parentNode.insertBefore(bar,wrap);
   update();
  }
@@ -3599,21 +3655,7 @@ if(window.applyRoleRefresh)applyRoleRefresh();
   if(b.id==='binSelClear'){sel.clear();update();}
   else if(b.id==='binSelMachine')binOpenMachine();
   else if(b.id==='binSelPm')binDispatch('KIRIM PM');
-  else if(b.id==='binSelDel')binDelete();
  });
- function binDelete(){
-  if(!canDel())return alert('Akun Anda tidak memiliki izin untuk menghapus roll.');
-  const rolls=getRolls();if(!rolls.length)return;
-  const list=rolls.slice(0,8).map(r=>r.id).join(', ')+(rolls.length>8?' dan '+(rolls.length-8)+' roll lainnya':'');
-  const all=rowsEls().length===rolls.length;
-  if(!confirm('Hapus '+(all?'SEMUA ':'')+rolls.length+' roll dari '+curBin+'?\n\n'+list+'\n\nData roll dihapus permanen (termasuk dari buffer jika ada).'))return;
-  const ids=new Set(rolls.map(r=>String(r.id)));
-  db.rolls=db.rolls.filter(x=>!ids.has(String(x.id)));db.buffer=db.buffer.filter(x=>!ids.has(String(x.id)));
-  const bin=curBin;
-  save();
-  log('hapus','Hapus '+rolls.length+' roll sekaligus dari '+bin+': '+list);
-  refresh();
- }
  function binDispatch(destination){
   const rolls=getRolls();if(!rolls.length)return;
   const ok=rolls.filter(eligible),skip=rolls.length-ok.length;
