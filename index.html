@@ -4932,24 +4932,25 @@ html body #warehouse2d.floorplan .floor-bin,html body #tawaranMiniMap .floorplan
 .layout-bin-clickable .floor-slot{pointer-events:none!important}
 </style>
 <script>
-/* Ketuk bin -> tampilkan isi bin */
+/* Ketuk bin -> detail isi bin tampil tepat di bawah denah 2D */
 (function(){
  const e=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))||'-';
- const box=document.createElement('div');box.id='rsBinPop';
- box.style.cssText='position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(16,24,40,.55)';
- document.body.appendChild(box);
- const close=()=>{box.style.display='none';};
- box.addEventListener('click',ev=>{if(ev.target===box||ev.target.closest('[data-close]'))close();});
- document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close();});
+ const box=document.createElement('div');box.id='rsBinPop';box.className='panel';box.style.cssText='display:none;margin-top:12px';
+ box.addEventListener('click',ev=>{if(ev.target.closest('[data-close]'))box.style.display='none';});
+ /* Lokasi Stock Roll: pindahkan panel detail yang sudah ada ke bawah denah 2D */
+ const panel=document.getElementById('layoutBinDetailPanel'),map=document.querySelector('#layout2d .tawaran-map-render');
+ if(panel&&map)map.after(panel);
  document.addEventListener('click',ev=>{
   const card=ev.target.closest('#warehouse2d .floor-bin, #tawaranMiniMap .floor-bin');if(!card)return;
   const id=(card.querySelector('.floor-bin-head small')?.textContent.match(/BIN-\d+/i)||[])[0];if(!id)return;
+  if(card.closest('#warehouse2d')){setTimeout(()=>panel?.scrollIntoView({behavior:'smooth',block:'start'}),80);return;}
   const pos=card.querySelector('.floor-bin-head strong')?.textContent||'';
   const rows=(db.rolls||[]).filter(r=>r.bin===id&&isPhysicallyInBin(r)).sort((a,b)=>String(a.productionDate||a.date||'').localeCompare(String(b.productionDate||b.date||'')));
-  box.innerHTML=`<div role="dialog" aria-modal="true" style="background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:85vh;display:flex;flex-direction:column">
-   <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e4e7ec"><b>${e(pos)} · ${e(id)} · ${rows.length} roll</b><button type="button" class="btn secondary" data-close>Tutup</button></div>
-   <div style="overflow:auto;padding:4px 16px 14px">${rows.map((r,i)=>`<div style="padding:10px 0;border-bottom:1px solid #f2f4f7;font-size:13px"><b style="font-size:15px">${i+1}. ${e(r.id)}</b> · ${e(r.grade)}<br>${e(r.size)} cm · ${e(r.gsm)} GSM · ${e(r.weight)} kg · AWH ${e(r.qualityAwh)} / KW ${e(r.kw)}<br><span style="color:#667085">SPK ${e(r.spk)} · Produksi ${e(r.productionDate)}</span></div>`).join('')||'<p>Bin ini kosong.</p>'}</div></div>`;
-  box.style.display='flex';
+  document.getElementById('tawaranMiniMap').after(box);
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Detail Isi Bin ${e(pos)} · ${e(id)} · ${rows.length} roll</b><button type="button" class="btn secondary" data-close>Tutup</button></div>`+
+   (rows.map((r,i)=>`<div style="padding:10px 0;border-bottom:1px solid #f2f4f7;font-size:13px"><b style="font-size:15px">${i+1}. ${e(r.id)}</b> · ${e(r.grade)}<br>${e(r.size)} cm · ${e(r.gsm)} GSM · ${e(r.weight)} kg · AWH ${e(r.qualityAwh)} / KW ${e(r.kw)}<br><span style="color:#667085">SPK ${e(r.spk)} · Produksi ${e(r.productionDate)}</span></div>`).join('')||'<p>Bin ini kosong.</p>');
+  box.style.display='block';
+  setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80);
  },true);
 })();
 </script>
@@ -4965,5 +4966,28 @@ setInterval(function(){
  document.body.classList.toggle('rs-off',window.rsBlinkOff);
  window.dispatchEvent(new Event('rsblink'));
 },450);
+</script>
+<style>
+/* HP: ukuran lingkaran kedua denah sama persis */
+@media(max-width:768px){
+ html body #layout2d .tawaran-map-render #warehouse2d.floorplan .floor-slots,
+ html body #tawaranMiniMap .tawaran-map-render .floorplan .floor-slots{display:grid!important;grid-template-columns:repeat(5,clamp(11px,4vw,16px))!important;gap:2px!important;justify-content:center!important}
+ html body #layout2d .tawaran-map-render #warehouse2d.floorplan .floor-slots .floor-slot.floor-slot.floor-slot,
+ html body #tawaranMiniMap .tawaran-map-render .floorplan .floor-slots .floor-slot.floor-slot.floor-slot{width:clamp(11px,4vw,16px)!important;height:clamp(11px,4vw,16px)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border-radius:50%!important;padding:0!important}
+}
+</style>
+<script>
+/* Menu Import di Home dan penanda versi */
+(function(){
+ const add=()=>{
+  const h=document.getElementById('homeShortcuts'),ok=['owner','user'].includes(window.rsRole&&window.rsRole());
+  if(h){let b=h.querySelector('[data-rs-import]');
+   if(ok&&!b&&h.children.length){b=h.lastElementChild.cloneNode(false);b.removeAttribute('onclick');b.removeAttribute('data-page');b.removeAttribute('data-go');b.dataset.rsImport='1';b.innerHTML='<span>⬆</span>Import Data Excel';b.onclick=()=>showPage('import');h.appendChild(b);}
+   if(b)b.style.display=ok?'':'none';}
+ };
+ setInterval(add,800);add();
+ const v=document.createElement('div');v.id='rsVersion';v.textContent='Versi 23-12-2026 C';v.style.cssText='text-align:center;font-size:12px;color:#fff;background:#344054;border-radius:8px;padding:6px;margin-top:12px';
+ document.getElementById('dashboard').appendChild(v);
+})();
 </script>
 </body></html>
