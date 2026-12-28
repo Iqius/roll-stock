@@ -1011,7 +1011,9 @@ main,.page,.panel,.card,.grid2>*,.form-grid>*{min-width:0}
 .table-wrap,.rs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 #rsMenuBtn,#rsShade{display:none}
 @media (max-width:900px),(max-height:500px) and (pointer:coarse){
- html,body{overflow-x:hidden}
+ html{height:auto!important;overflow-y:auto!important}
+ body{height:auto!important;min-height:100%;overflow-x:clip;overflow-y:visible!important;overscroll-behavior-y:auto!important;touch-action:manipulation}
+ .bin3d-stage{height:56vh!important;height:56dvh!important;min-height:280px!important}
  header{position:sticky!important;top:0;z-index:900;display:flex!important;align-items:center!important;gap:10px;min-height:56px!important;padding:calc(8px + env(safe-area-inset-top)) 12px 8px!important}
  header .header-logo{height:34px!important;width:auto!important;max-width:55vw;object-fit:contain}
  header .header-right{display:none!important}
@@ -1019,7 +1021,7 @@ main,.page,.panel,.card,.grid2>*,.form-grid>*{min-width:0}
  .layout{display:block!important}
  .layout>aside{display:block!important;position:fixed!important;top:0!important;bottom:0;left:0;z-index:1100;width:min(82vw,300px)!important;height:auto!important;overflow-y:auto!important;white-space:normal!important;background:#fff;padding:calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))!important;transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s}
  body.rs-menu .layout>aside{transform:none;visibility:visible;box-shadow:0 0 30px #0004}
- body.rs-menu{overflow:hidden}
+ body.rs-menu{overflow:hidden!important}
  body.rs-menu #rsShade{display:block;position:fixed;inset:0;background:#0006;z-index:1000}
  .layout>aside .nav{display:flex!important;align-items:center;width:100%!important;min-height:48px!important;margin:3px 0!important;text-align:left}
  .layout>aside .nav-label{display:block!important;width:100%}
