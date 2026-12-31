@@ -2542,13 +2542,18 @@ function confirmMachineChoice(){
  if(!destination)return alert('Silakan klik dan pilih tujuan Machine 1 sampai Machine 6.');
  closeMachineChoice();modal.onPick?.(destination);
 }
+/* Tanggal pilihan operator digabung dengan jam saat transaksi dicatat */
+function rsWaktu(tgl){const n=new Date();if(!tgl)return n.toISOString();const d=new Date(tgl+'T00:00:00');d.setHours(n.getHours(),n.getMinutes(),n.getSeconds(),n.getMilliseconds());return d.toISOString();}
+/* Data lama tersimpan tepat 12:00:00 karena jamnya tidak direkam */
+function rsJam(v){const d=new Date(v||'');if(Number.isNaN(d.getTime()))return '-';if(d.getHours()===12&&!d.getMinutes()&&!d.getSeconds()&&!d.getMilliseconds())return 'jam tidak tercatat';return d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
+function rsTanggalJam(v){const d=new Date(v||'');return Number.isNaN(d.getTime())?'-':d.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'})+' \u00b7 '+rsJam(v);}
 function dispatchRoll(id,destination,transactionDate){
  const r=db.rolls.find(x=>x.id===id&&x.status==='AVAILABLE'&&binType(x.bin)==='stock');
  if(!r)return alert('Roll tidak tersedia atau statusnya sudah berubah.');
  const isPm=String(destination||'').toUpperCase().includes('PM');
  const destinationLabel=isPm?'PM 11 / PM 8':String(destination||'Machine');
  if(!confirm('Catat roll '+id+' dari '+r.bin+' untuk dikirim ke '+destinationLabel+'? Roll akan dipindahkan ke Output Roll Stock.'))return;
- const from=r.bin;const at=transactionDate?new Date(transactionDate+'T12:00:00').toISOString():new Date().toISOString();
+ const from=r.bin;const at=transactionDate?rsWaktu(transactionDate):new Date().toISOString();
  r.dispatchFromBin=from;r.dispatchAt=at;r.bin='BUFFER TEMPORARY';r.status='BUFFER';r.dispatchDestination=destinationLabel;
  // Dari Data Stok Detail: tetap di halaman dan posisi scroll yang sama
  const stay=document.getElementById('stock')?.classList.contains('active');
@@ -2615,7 +2620,7 @@ function submitRollOutTransaction(){
   const selectedAlreadyHere=rolls.filter(r=>r.bin===target).length;
   if(binRolls(target).length+rolls.length-selectedAlreadyHere>binCapacity(bin))return alert('Kapasitas bin tujuan tidak mencukupi untuk semua roll terpilih.');
   if(!confirm('Pindahkan '+rolls.length+' roll terpilih ke '+displayBinLocation(target)+'?'))return;
-  const at=new Date(date+'T12:00:00').toISOString();db.history=db.history||[];
+  const at=rsWaktu(date);db.history=db.history||[];
   rolls.forEach(r=>{const from=r.bin;if(from===target)return;r.bin=target;r.lastLocationMoveAt=at;r.lastLocationMoveFrom=from;r.lastLocationMoveTo=target;r.lastLocationMoveDate=date;db.history.unshift({...r,historyId:`${r.id}_MOVE_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,historyDestination:'PINDAH LOKASI',historyAt:at,historyFrom:from,historyTo:target,historyStatus:'PINDAH LOKASI'});});
   save();alert(rolls.length+' roll berhasil diproses untuk pindah lokasi.');resetRollOutTransaction();return;
  }
@@ -2683,7 +2688,7 @@ function renderBuffer(){
   }
   const returnAction=(stage==='BUFFER'||stage==='MACHINE')?`<button class="btn small secondary" type="button" onclick="openOutReturn('${esc(r.id)}')">Kembalikan ke Bin</button>`:'';
   const at=b.at||r.dispatchAt||'';
-  const date=at&&!Number.isNaN(new Date(at).getTime())?new Date(at).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+  const date='Jam keluar: '+rsTanggalJam(at);
   const spk=b.spk||r.dispatchSpk||'',brand=b.brand||r.dispatchBrand||'';
   const extra=[spk&&spk!=='-'?'SPK '+esc(spk):'',brand&&brand!=='-'?'Brand '+esc(brand):''].filter(Boolean).join(' · ');
   return `<div class="out-card"><div class="out-top"><b class="out-id">${esc(r.id)}</b><span class="badge ${isMachine?'blue':'green'}">${esc(destLabel(b))}</span></div>
@@ -2714,7 +2719,7 @@ function renderHistory(){
  const dest=document.getElementById('historyDestination')?.value||'';
  const rows=(db.history||[]).filter(h=>(!dest||h.historyDestination===dest)&&(!q||[h.id,h.grade,h.spk,h.historyDestination,h.historyFrom,h.historyTo,h.dispatchDestination].some(v=>String(v||'').toLowerCase().includes(q))));
  const count=document.getElementById('historyCount');if(count)count.textContent=rows.length+' roll';
- body.innerHTML=rows.length?rows.map(h=>{const d=h.historyAt||h.historyDate||'';const date=d&&!Number.isNaN(new Date(d).getTime())?new Date(d).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';const isMachine=h.historyDestination==='MACHINE';const isMove=h.historyDestination==='PINDAH LOKASI';const restored=!!h.returnedToBinAt;const isReplaced=h.historyDestination==='DIGANTI';const destLabel=isReplaced?'<span class="badge warn">Diganti</span>':isMachine?'<span class="badge blue">Machine</span>':isMove?'<span class="badge warn">Pindah Lokasi</span>':'<span class="badge green">PM 11 / PM 8</span>';const status=restored?'Dimasukkan kembali ke Bin':(h.historyStatus||(isMachine?'Terkirim ke Machine':isMove?'Pindah Lokasi':'Dikembalikan ke PM'));const action=isReplaced?'-':restored?'<span class="badge green">Sudah masuk stok</span>':`<button class="btn small secondary" type="button" onclick="openHistoryReturn('${esc(h.historyId||h.id)}')">Edit / Masuk Bin</button>`;return `<tr><td><b>${esc(h.id)}</b></td><td>${date}</td><td>${esc(h.grade||'-')}</td><td>${esc(h.size||'-')} cm</td><td>${esc(h.gsm??'-')}</td><td>${fmt(h.weight)}</td><td>${esc(displayBinLocation(h.historyFrom||h.dispatchFromBin||'-'))}</td><td>${historyStatusCell(h,restored,status)}</td><td>${action}</td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Tidak ada riwayat yang sesuai</td></tr>';
+ body.innerHTML=rows.length?rows.map(h=>{const d=h.historyAt||h.historyDate||'';const date=d&&!Number.isNaN(new Date(d).getTime())?new Date(d).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';const isMachine=h.historyDestination==='MACHINE';const keluar=(isMachine||h.historyDestination==='PM')&&h.dispatchAt?`<br><small style="white-space:nowrap">Keluar: ${rsTanggalJam(h.dispatchAt)}</small>`:'';const isMove=h.historyDestination==='PINDAH LOKASI';const restored=!!h.returnedToBinAt;const isReplaced=h.historyDestination==='DIGANTI';const destLabel=isReplaced?'<span class="badge warn">Diganti</span>':isMachine?'<span class="badge blue">Machine</span>':isMove?'<span class="badge warn">Pindah Lokasi</span>':'<span class="badge green">PM 11 / PM 8</span>';const status=restored?'Dimasukkan kembali ke Bin':(h.historyStatus||(isMachine?'Terkirim ke Machine':isMove?'Pindah Lokasi':'Dikembalikan ke PM'));const action=isReplaced?'-':restored?'<span class="badge green">Sudah masuk stok</span>':`<button class="btn small secondary" type="button" onclick="openHistoryReturn('${esc(h.historyId||h.id)}')">Edit / Masuk Bin</button>`;return `<tr><td><b>${esc(h.id)}</b></td><td>${date}${keluar}</td><td>${esc(h.grade||'-')}</td><td>${esc(h.size||'-')} cm</td><td>${esc(h.gsm??'-')}</td><td>${fmt(h.weight)}</td><td>${esc(displayBinLocation(h.historyFrom||h.dispatchFromBin||'-'))}</td><td>${historyStatusCell(h,restored,status)}</td><td>${action}</td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Tidak ada riwayat yang sesuai</td></tr>';
 }
 function openHistoryReturn(historyKey){
  const h=(db.history||[]).find(x=>(x.historyId||x.id)===historyKey);if(!h)return;
@@ -2756,7 +2761,7 @@ function exportHistoryCsv(){
   return d==='PM'?'PM 11 / PM 8':d==='PINDAH LOKASI'?'Pindah Lokasi':d==='DIGANTI'?'Diganti':(d||'-');};
  const status=h=>!h.returnedToBinAt&&(h.historyDestination==='MACHINE'||h.historyDestination==='PM')?tujuan(h):(h.historyStatus||tujuan(h));
  const tanggal=h=>{const d=new Date(h.historyAt||h.historyDate||'');return Number.isNaN(d.getTime())?'-':d.toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});};
- const cols=[['No. Roll',h=>h.id],['Tanggal Transaksi',tanggal],['Tujuan',tujuan],['Grade Spec',h=>h.grade],['SPK',h=>h.spk],['Ukuran',h=>h.size],['GSM',h=>h.gsm],['Berat kg',h=>h.weight],['Asal Bin',h=>displayBinLocation(h.historyFrom||h.dispatchFromBin||'-')],['Status',status]];
+ const cols=[['No. Roll',h=>h.id],['Tanggal Transaksi',tanggal],['Jam Keluar',h=>(h.historyDestination==='MACHINE'||h.historyDestination==='PM')&&h.dispatchAt?rsTanggalJam(h.dispatchAt):'-'],['Tujuan',tujuan],['Grade Spec',h=>h.grade],['SPK',h=>h.spk],['Ukuran',h=>h.size],['GSM',h=>h.gsm],['Berat kg',h=>h.weight],['Asal Bin',h=>displayBinLocation(h.historyFrom||h.dispatchFromBin||'-')],['Status',status]];
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv=[cols.map(c=>q(c[0])).join(','),...rows.map(r=>cols.map(c=>q(c[1](r))).join(','))].join('\r\n');
  const blob=new Blob(['\ufeff'+rsBinName(csv)],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='riwayat-roll-stock.csv';a.click();URL.revokeObjectURL(a.href);
@@ -3535,7 +3540,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const spk=($('uoSpk')?.value||'').trim();
   if(!confirm('Proses '+rolls.length+' roll terpilih ke '+dest+'? Semua roll akan dipindahkan ke Output Roll Stock.'))return;
   const isPm=dest.toUpperCase().includes('PM'),label=isPm?'PM 11 / PM 8':dest;
-  const at=new Date(date+'T12:00:00').toISOString();
+  const at=rsWaktu(date);
   db.buffer=db.buffer||[];
   rolls.forEach(r=>{
    const from=r.bin;
@@ -4979,7 +4984,7 @@ setInterval(function(){
    if(b)b.style.display=ok?'':'none';}
  };
  setInterval(add,800);add();
- document.getElementById('rsVersion')?.remove();const v=document.createElement('div');v.id='rsVersion';v.textContent='Versi 31-12-2026 A';v.style.cssText='text-align:center;font-size:12px;color:#fff;background:#344054;border-radius:8px;padding:6px;margin-top:12px';
+ document.getElementById('rsVersion')?.remove();const v=document.createElement('div');v.id='rsVersion';v.textContent='Versi 31-12-2026 B';v.style.cssText='text-align:center;font-size:12px;color:#fff;background:#344054;border-radius:8px;padding:6px;margin-top:12px';
  document.getElementById('dashboard').appendChild(v);
 })();
 </script>
