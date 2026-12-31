@@ -2713,11 +2713,56 @@ function historyStatusCell(h,restored,status){
  const label=d==='PM'?'PM 11 / PM 8':m?'Machine '+m[1]:'Machine (nomor tidak tercatat)';
  return `<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700;color:#067647"><span aria-label="Terkirim" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font-size:12px">✓</span>${esc(label)}</span>`;
 }
+/* Riwayat: tampil per hari, dengan filter dan ringkasan laporan */
+const RS_HF=[['hfSpk','spk','SPK'],['hfGrade','grade','Grade Spec'],['hfSize','size','Ukuran (cm)'],['hfGsm','gsm','GSM'],['hfKw','kw','KW'],['hfAwh','qualityAwh','Kualitas AWH'],['hfJenis','beratLabel','Jenis Roll']];
+let rsHisTgl=null; /* null = hari terakhir yang ada data, '' = semua tanggal */
+function rsHariRiwayat(h){const dasar=document.getElementById('hfDasar')?.value;const d=new Date((dasar==='keluar'?h.dispatchAt:(h.historyAt||h.historyDate))||'');return Number.isNaN(d.getTime())?'':d.toLocaleDateString('en-CA');}
+function rsDaftarHari(){return [...new Set((db.history||[]).map(rsHariRiwayat).filter(Boolean))].sort();}
+function rsRiwayatRows(){
+ const val=id=>(document.getElementById(id)?.value||'').trim();
+ const q=val('historySearch').toLowerCase(),dest=val('historyDestination');
+ const hari=q?'':(rsHisTgl===null?(rsDaftarHari().pop()||''):rsHisTgl);
+ return (db.history||[]).filter(h=>(!hari||rsHariRiwayat(h)===hari)&&(!dest||h.historyDestination===dest)
+  &&RS_HF.every(([id,key])=>{const v=val(id);if(!v)return true;const x=String(h[key]??'').trim();return id==='hfSpk'?x.toLowerCase().includes(v.toLowerCase()):x===v;})
+  &&(!q||[h.id,h.grade,h.spk,h.historyDestination,h.historyFrom,h.historyTo,h.dispatchDestination].some(v=>String(v||'').toLowerCase().includes(q))));
+}
+function rsSiapkanFilterRiwayat(){
+ if(document.getElementById('hfKotak'))return true;
+ const cari=document.getElementById('historySearch');if(!cari)return false;
+ const box=document.createElement('div');box.id='hfKotak';
+ box.innerHTML='<div class="hf-hari"><button type="button" class="btn small secondary" data-hf="lama">\u2039 Sebelumnya</button><input type="date" id="hfTanggal" aria-label="Tanggal riwayat"><button type="button" class="btn small secondary" data-hf="baru">Berikutnya \u203a</button><button type="button" class="btn small secondary" data-hf="semua">Semua tanggal</button><select id="hfDasar" aria-label="Dasar tanggal"><option value="transaksi">Menurut tanggal transaksi</option><option value="keluar">Menurut tanggal keluar</option></select></div>'
+  +'<div class="hf-grid">'+RS_HF.map(([id,,label])=>`<label>${label}${id==='hfSpk'?`<input id="${id}" placeholder="Cari SPK">`:`<select id="${id}"></select>`}</label>`).join('')+'<button type="button" class="btn small secondary" data-hf="clear">Clear Filter</button></div><div id="hfLaporan"></div>';
+ cari.parentElement.before(box);
+ box.addEventListener('input',e=>{if(e.target.id==='hfTanggal')rsHisTgl=e.target.value;if(e.target.id==='hfDasar')rsHisTgl=null;renderHistory();});
+ box.addEventListener('click',e=>{const a=e.target.closest('[data-hf]')?.dataset.hf;if(!a)return;
+  const hari=rsDaftarHari(),kini=rsHisTgl||hari[hari.length-1]||'';
+  if(a==='lama')rsHisTgl=hari.filter(d=>d<kini).pop()||kini;
+  if(a==='baru')rsHisTgl=hari.find(d=>d>kini)||kini;
+  if(a==='semua')rsHisTgl='';
+  if(a==='clear'){rsHisTgl=null;RS_HF.forEach(([id])=>document.getElementById(id).value='');document.getElementById('historySearch').value='';document.getElementById('historyDestination').value='';}
+  renderHistory();});
+ return true;
+}
+function rsRiwayatLaporan(rows){
+ if(!rsSiapkanFilterRiwayat())return;
+ RS_HF.slice(1).forEach(([id,key])=>{const sel=document.getElementById(id);
+  const isi=[...new Set((db.history||[]).map(h=>String(h[key]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+  const tanda=isi.join('|');if(sel.dataset.isi===tanda)return;const v=sel.value;sel.dataset.isi=tanda;
+  sel.innerHTML='';sel.add(new Option('Semua',''));isi.forEach(x=>sel.add(new Option(x,x)));sel.value=v;});
+ const q=(document.getElementById('historySearch').value||'').trim();
+ const hari=rsHisTgl===null?(rsDaftarHari().pop()||''):rsHisTgl;
+ const t=document.getElementById('hfTanggal');if(document.activeElement!==t)t.value=hari;
+ const judul=q?'Hasil pencarian di semua tanggal':hari?'Laporan '+new Date(hari+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Laporan semua tanggal';
+ const berat=rows.reduce((n,h)=>n+(Number(h.weight)||0),0),per={};
+ rows.forEach(h=>{const d=h.historyDestination;const m=String(h.dispatchDestination||'').match(/machine\s*(\d+)/i);
+  const k=d==='MACHINE'?(m?'Machine '+m[1]:'Machine'):d==='PM'?'PM 11 / PM 8':d==='PINDAH LOKASI'?'Pindah Lokasi':d==='DIGANTI'?'Diganti':(d||'-');
+  per[k]=per[k]||[0,0];per[k][0]++;per[k][1]+=Number(h.weight)||0;});
+ const kg=n=>Math.round(n).toLocaleString('id-ID');
+ document.getElementById('hfLaporan').innerHTML=`<b>${judul}</b><div class="hf-kartu"><span>Total<strong>${rows.length} roll</strong>${kg(berat)} kg</span>`+Object.keys(per).sort().map(k=>`<span>${esc(k)}<strong>${per[k][0]} roll</strong>${kg(per[k][1])} kg</span>`).join('')+'</div>';
+}
 function renderHistory(){
  const body=document.getElementById('historyRows');if(!body)return;
- const q=(document.getElementById('historySearch')?.value||'').trim().toLowerCase();
- const dest=document.getElementById('historyDestination')?.value||'';
- const rows=(db.history||[]).filter(h=>(!dest||h.historyDestination===dest)&&(!q||[h.id,h.grade,h.spk,h.historyDestination,h.historyFrom,h.historyTo,h.dispatchDestination].some(v=>String(v||'').toLowerCase().includes(q))));
+ const rows=rsRiwayatRows();rsRiwayatLaporan(rows);
  const count=document.getElementById('historyCount');if(count)count.textContent=rows.length+' roll';
  body.innerHTML=rows.length?rows.map(h=>{const d=h.historyAt||h.historyDate||'';const date=d&&!Number.isNaN(new Date(d).getTime())?new Date(d).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';const isMachine=h.historyDestination==='MACHINE';const keluar=(isMachine||h.historyDestination==='PM')&&h.dispatchAt?`<br><small style="white-space:nowrap">Keluar: ${rsTanggalJam(h.dispatchAt)}</small>`:'';const isMove=h.historyDestination==='PINDAH LOKASI';const restored=!!h.returnedToBinAt;const isReplaced=h.historyDestination==='DIGANTI';const destLabel=isReplaced?'<span class="badge warn">Diganti</span>':isMachine?'<span class="badge blue">Machine</span>':isMove?'<span class="badge warn">Pindah Lokasi</span>':'<span class="badge green">PM 11 / PM 8</span>';const status=restored?'Dimasukkan kembali ke Bin':(h.historyStatus||(isMachine?'Terkirim ke Machine':isMove?'Pindah Lokasi':'Dikembalikan ke PM'));const action=isReplaced?'-':restored?'<span class="badge green">Sudah masuk stok</span>':`<button class="btn small secondary" type="button" onclick="openHistoryReturn('${esc(h.historyId||h.id)}')">Edit / Masuk Bin</button>`;return `<tr><td><b>${esc(h.id)}</b></td><td>${date}${keluar}</td><td>${esc(h.grade||'-')}</td><td>${esc(h.size||'-')} cm</td><td>${esc(h.gsm??'-')}</td><td>${fmt(h.weight)}</td><td>${esc(displayBinLocation(h.historyFrom||h.dispatchFromBin||'-'))}</td><td>${historyStatusCell(h,restored,status)}</td><td>${action}</td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Tidak ada riwayat yang sesuai</td></tr>';
 }
@@ -2754,7 +2799,7 @@ function submitHistoryReturn(){
  save();closeHistoryReturn();renderHistory();renderStock();alert('Roll berhasil dimasukkan kembali ke Data Stok Detail sebagai AVAILABLE.');
 }
 function exportHistoryCsv(){
- const rows=db.history||[];if(!rows.length)return alert('Belum ada riwayat untuk diekspor.');
+ const rows=rsRiwayatRows();if(!rows.length)return alert('Tidak ada riwayat pada tanggal atau filter ini.');
  /* Tujuan dan Status disamakan dengan tampilan tabel Riwayat */
  const tujuan=h=>{const d=h.historyDestination;
   if(d==='MACHINE'){const m=String(h.dispatchDestination||h.machineNo||'').match(/machine\s*(\d+)/i);return m?'Machine '+m[1]:'Machine (nomor tidak tercatat)';}
@@ -4947,7 +4992,7 @@ setInterval(function(){
    if(b)b.style.display=ok?'':'none';}
  };
  setInterval(add,800);add();
- document.getElementById('rsVersion')?.remove();const v=document.createElement('div');v.id='rsVersion';v.textContent='Versi 31-12-2026 C';v.style.cssText='text-align:center;font-size:12px;color:#fff;background:#344054;border-radius:8px;padding:6px;margin-top:12px';
+ document.getElementById('rsVersion')?.remove();const v=document.createElement('div');v.id='rsVersion';v.textContent='Versi 31-12-2026 D';v.style.cssText='text-align:center;font-size:12px;color:#fff;background:#344054;border-radius:8px;padding:6px;margin-top:12px';
  document.getElementById('dashboard').appendChild(v);
 })();
 </script>
@@ -5328,5 +5373,16 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-page],[data-go]
 <style>
 /* Bin berisi 12 roll: 6 lingkaran per tumpukan */
 html body #layout2d .floorplan .floor-group .floor-slots.floor-slots.floor-slots.floor-slots:has(>.floor-slot:nth-child(6)),html body #tawaranMiniMap .floorplan .floor-group .floor-slots.floor-slots.floor-slots.floor-slots:has(>.floor-slot:nth-child(6)),html body #layout2d .tawaran-map-render #warehouse2d.floorplan .floor-group[data-area] .floor-slots.floor-slots:has(>.floor-slot:nth-child(6)),html body #tawaranMiniMap .tawaran-map-render .floorplan .floor-group[data-area] .floor-slots.floor-slots:has(>.floor-slot:nth-child(6)){grid-template-columns:repeat(6,auto)!important}
+</style>
+<style>
+.hf-hari{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.hf-hari input,.hf-hari select{width:auto;padding:8px 10px}
+.hf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;align-items:end;margin-bottom:12px}
+.hf-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;margin:0}
+.hf-grid input,.hf-grid select{width:100%;min-width:0;padding:8px}
+.hf-kartu{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.hf-kartu span{flex:1 1 130px;border:1px solid #e4e7ec;border-radius:10px;padding:8px 12px;font-size:12px;color:#667085}
+.hf-kartu strong{display:block;font-size:17px;color:#14263d}
+@media(max-width:600px){.hf-grid{grid-template-columns:1fr 1fr}.hf-hari input,.hf-hari select{flex:1 1 100%;order:-1}.hf-hari .btn{flex:1}.hf-kartu span{flex-basis:40%}}
 </style>
 </body></html>
