@@ -2872,29 +2872,18 @@ async function readLabelImage(file){
  try{
   if(!window.Tesseract) await loadOcrLibrary();
   // Perbesar dan tingkatkan kontras foto agar huruf/kode pada label lebih mudah dikenali.
-  let enhanced=await preprocessLabelImage(file);
+  const enhanced=await preprocessLabelImage(file);
   const worker=await Tesseract.createWorker('eng',1,{
    logger:m=>{if(m.status==='recognizing text')scanStatus.textContent='Membaca label: '+Math.round((m.progress||0)*100)+'%';}
   });
   try{
    const box=document.getElementById('ocrText');box.value='';
-   /* Label bisa terfoto menyamping atau terbalik: coba 0, 90, 270, 180 derajat sampai terbaca */
-   const baca=async img=>{await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return (await worker.recognize(img)).data;};
-   const nilai=d=>{const t=d.text.toUpperCase();return d.confidence+(/\b\d{7,8}\b/.test(t)?60:0)+(t.match(/ROLL|GRADE|SPEC|WIDTH|GSM|SPK|WEIGHT|KUALITAS|SHIFT/g)||[]).length*25;};
-   let data=await baca(enhanced),skor=nilai(data);
-   for(const arah of [90,270,180]){
-    if(skor>=150)break;
-    scanStatus.textContent='Foto miring, mencoba arah lain...';
-    const img=await preprocessLabelImage(file,arah),d=await baca(img),v=nilai(d);
-    if(v>skor){skor=v;data=d;enhanced=img;}
-   }
-   box.value=data.text+'\n';applyOcrText();
    // Baca ulang dengan mode tata letak lain hanya bila masih ada isian kosong; hasil pertama tetap diutamakan.
-   for(const mode of ['3','11']){
-    if(['rNo','rGrade','rSize','rSpk','rQualityAwh','rKw','rShift','rCorePmDiam'].every(id=>document.getElementById(id).value))break;
+   for(const mode of ['6','3','11']){
     await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
     box.value+=(await worker.recognize(enhanced)).data.text+'\n';
     applyOcrText();
+    if(['rNo','rGrade','rSize','rSpk','rQualityAwh','rKw','rShift','rCorePmDiam'].every(id=>document.getElementById(id).value))break;
    }
   }finally{await worker.terminate();}
   document.getElementById('receiveForm').scrollIntoView({behavior:'smooth',block:'start'});
@@ -2961,38 +2950,12 @@ async function decodeLabelImage(file){
  }
  throw new Error('Foto label tidak dapat dibaca. Coba foto lain (JPG/PNG).');
 }
-/* Sudut kemiringan tulisan (-45..45 derajat): cari sudut yang membuat baris huruf paling tegas */
-function rsSudutMiring(src,w,h){
- const k=Math.min(1,700/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);
- const d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
- for(let i=0;i<W*H;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
- let pts=[];for(let y=1;y<H-1;y++)for(let X=1;X<W-1;X++){const i=y*W+X;if(Math.abs(g[i+1]-g[i-1])+Math.abs(g[i+W]-g[i-W])>60)pts.push(X,y);}
- if(pts.length<200)return 0;
- const lompat=Math.max(1,Math.floor(pts.length/2/20000))*2,diag=Math.ceil(Math.hypot(W,H));
- const nilai=deg=>{const a=deg*Math.PI/180,s=Math.sin(a),co=Math.cos(a),hist=new Float64Array(diag*2+2);
-  for(let i=0;i<pts.length;i+=lompat)hist[Math.round(pts[i+1]*co-pts[i]*s)+diag]++;
-  let t=0;for(let i=0;i<hist.length;i++)t+=hist[i]*hist[i];return t;};
- let best=0,skor=nilai(0);
- for(let a=-45;a<=45;a++){const v=nilai(a);if(v>skor){skor=v;best=a;}}
- for(let a=best-.75,akhir=best+.75;a<=akhir;a+=.25){const v=nilai(a);if(v>skor){skor=v;best=a;}}
- return best;
-}
-function rsPutar(cv,deg){
- if(Math.abs(deg)<.5)return cv;
- const a=deg*Math.PI/180,s=Math.abs(Math.sin(a)),co=Math.abs(Math.cos(a));
- const o=document.createElement('canvas');o.width=Math.round(cv.width*co+cv.height*s);o.height=Math.round(cv.width*s+cv.height*co);
- const x=o.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);
- x.translate(o.width/2,o.height/2);x.rotate(a);x.drawImage(cv,-cv.width/2,-cv.height/2);return o;
-}
-async function preprocessLabelImage(file,arah=0){
+async function preprocessLabelImage(file){
  const dec=await decodeLabelImage(file);
  try{
   const scale=Math.min(3,2000/Math.max(dec.w,dec.h));
-  let c=document.createElement('canvas');c.width=Math.max(1,Math.round(dec.w*scale));c.height=Math.max(1,Math.round(dec.h*scale));
-  c.getContext('2d').drawImage(dec.src,0,0,c.width,c.height);
-  c=rsPutar(rsPutar(c,-rsSudutMiring(c,c.width,c.height)),arah);
-  const x=c.getContext('2d',{willReadFrequently:true});
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(dec.w*scale));c.height=Math.max(1,Math.round(dec.h*scale));
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(dec.src,0,0,c.width,c.height);
   const im=x.getImageData(0,0,c.width,c.height),d=im.data;
   for(let i=0;i<d.length;i+=4){let g=.299*d[i]+.587*d[i+1]+.114*d[i+2];g=Math.max(0,Math.min(255,(g-128)*1.65+128));d[i]=d[i+1]=d[i+2]=g;}
   x.putImageData(im,0,0);
@@ -3002,7 +2965,7 @@ async function preprocessLabelImage(file,arah=0){
 function loadOcrLibrary(){return new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library OCR tidak dapat dimuat'));document.head.appendChild(sc);});}
 imageInput.addEventListener('change',e=>{readLabelImage(e.target.files[0]);e.target.value='';});
 document.getElementById('labelImageGallery').addEventListener('change',e=>{readLabelImage(e.target.files[0]);e.target.value='';});
-document.getElementById('startCamera').addEventListener('click',async()=>{try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1440}}});let v=document.getElementById('labelVideo');v.srcObject=cameraStream;v.style.display='block';document.getElementById('capturePhoto').disabled=false;scanStatus.textContent='Kamera aktif. Arahkan label ke kamera dan ambil foto.';}catch(e){scanStatus.textContent='Kamera tidak tersedia/izin ditolak. Gunakan upload foto label.';}});
+document.getElementById('startCamera').addEventListener('click',async()=>{try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let v=document.getElementById('labelVideo');v.srcObject=cameraStream;v.style.display='block';document.getElementById('capturePhoto').disabled=false;scanStatus.textContent='Kamera aktif. Arahkan label ke kamera dan ambil foto.';}catch(e){scanStatus.textContent='Kamera tidak tersedia/izin ditolak. Gunakan upload foto label.';}});
 document.getElementById('capturePhoto').addEventListener('click',()=>{let v=document.getElementById('labelVideo'),c=document.getElementById('labelCanvas');if(!v.videoWidth)return; c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(blob=>readLabelImage(blob),'image/jpeg',.92);if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}v.style.display='none';document.getElementById('capturePhoto').disabled=true;});
 function findLabelValue(text,patterns){for(const p of patterns){let m=text.match(p);if(m&&m[1])return m[1].trim().replace(/[;,]+$/,'');}return '';}
 function normalizeDate(raw){if(!raw)return '';let m=raw.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);if(m){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;let day,month;if(a>12){day=a;month=b}else{month=a;day=b}return `${y}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;}let iso=raw.match(/(20\d{2})-(\d{2})-(\d{2})/);return iso?iso[0]:'';}
@@ -4984,7 +4947,7 @@ setInterval(function(){
    if(b)b.style.display=ok?'':'none';}
  };
  setInterval(add,800);add();
- document.getElementById('rsVersion')?.remove();const v=document.createElement('div');v.id='rsVersion';v.textContent='Versi 31-12-2026 B';v.style.cssText='text-align:center;font-size:12px;color:#fff;background:#344054;border-radius:8px;padding:6px;margin-top:12px';
+ document.getElementById('rsVersion')?.remove();const v=document.createElement('div');v.id='rsVersion';v.textContent='Versi 31-12-2026 C';v.style.cssText='text-align:center;font-size:12px;color:#fff;background:#344054;border-radius:8px;padding:6px;margin-top:12px';
  document.getElementById('dashboard').appendChild(v);
 })();
 </script>
